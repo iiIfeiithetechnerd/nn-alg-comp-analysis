@@ -13,3 +13,5 @@ rustc-ice-*.txt
 
 # Mutation testing data (if using cargo-mutants)
 **/mutants.out*/   
+
+.vemv
