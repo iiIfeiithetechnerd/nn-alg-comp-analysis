@@ -17,12 +17,12 @@ int open_serial(const char *port) {
     struct termios tty;
     memset(&tty, 0, sizeof tty);
     tcgetattr(fd, &tty);
-    cfsettospeed(&tty, B115200);
+    cfsetospeed(&tty, B115200);
     cfsetispeed(&tty, B115200);
 
     tty.c_cflag = (tty.c_cflag & ~CSIZE) | CS8; 
     tty.c_cflag |= (CLOCAL | CREAD);
-    tty.c_cfla &= ~(PARENB | PARODD | CSTOPB | CRTSCTS);
+    tty.c_cflag &= ~(PARENB | PARODD | CSTOPB | CRTSCTS);
     tty.c_lflag = ICANON;
     tty.c_iflag = 0;
     tty.c_oflag = 0;
@@ -43,7 +43,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    FILE *serial_fp = fdopen(serial_fd, "r");
+    FILE *serial_fp = fdopen(serial_fd, "r+");
     
     FILE *csv_fp = fopen(argv[2], "w");
     if (!csv_fp) {

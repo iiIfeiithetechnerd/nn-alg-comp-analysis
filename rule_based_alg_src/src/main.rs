@@ -14,13 +14,13 @@ fn main() {
     for line in stdin.lock().lines() {
         if let Ok(text) = line {
             let parts: Vec<&str> = text.trim().split(',').collect();
-            if parts.len() == 3 {
+            if parts.len() >= 3 {
                 if let Ok(v_actual) = parts[1].parse::<f64>() {
                     let v_error = v_target - v_actual;
                     let delta_v_error = v_error - prev_error;
                     prev_error = v_error;
 
-                    let y1 = -(kp * (v_error + kd) * delta_v_error);
+                    let y1 = -(kp * v_error + kd * delta_v_error);
 
                     duty_cycle = (duty_cycle + y1).clamp(0.0, 1.0);
 
