@@ -40,3 +40,57 @@ class neural_network:
     def load(self, path="weights.npz"):
         data = np.load(path)
         self.W1, self.b1, self.W2, self.b2 = data['W1'], data['b1'], data['W2'], data['b2']
+
+def pretrain_offline():
+    """This generates artificial turbine state vectors to pre-train weights before trials"""
+    nn = NeuralNetwork(learning_rate=0.005)
+    np.random.seed(42)
+
+    X_train = np.random.uniform(low=[-20.0, -5.0, 0.0], high=[20.0, 5.0, 3.3], size=(2000, 3))
+
+    y_train = -(0.005 * X_train[:, 0:1] + 0.002 * X_train[:, 1:2])
+
+    for _ in range(500):
+        nn.forward(X_train)
+        nn.backward(y_train)
+    nn.save("weights.npz")
+    print("Saved pre-trained weights to weights.npz")
+
+def run_control_loop():
+    nn = NeuralNetwork()
+    if os.path.exists("weights.npz"):
+        nn.load("weights.npz")
+
+    v_target = 50.0
+    prev_error = 0.0
+    duty_cycle = 0.5
+
+    for line in sys.stdin:
+        parts = line.strip().split(",")
+        if len(parts) >= 3:
+            try:
+                v_actual = float(parts[1])
+                d_t = float(parts[2])
+
+                # Input vector x1 = [V_error(t), delta_V_error(t), d(t)]
+                v_error = v_target - v_actual
+                delta_v_error = v_error - prev_error
+                prev_error = v_error
+
+                # Normalize inputs roughly to [-1, 1] range for neural net stability
+                x_vec = np.array([[v_error / 20.0, delta_v_error / 5.0, d_t / 3.3]])
+                
+                # Forward pass -> y1 -> D(t) = D(t-1) + y1
+                y1 = float(nn.forward(x_vec)[0, 0])
+                duty_cycle = max(0.0, min(1.0, duty_cycle + y1))
+
+                sys.stdout.write(f"{duty_cycle:.4f}\n")
+                sys.stdout.flush()
+            except ValueError:
+                pass
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--train":
+        pretrain_offline()
+    else:
+        run_control_loop()
