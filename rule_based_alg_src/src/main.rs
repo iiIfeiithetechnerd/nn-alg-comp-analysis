@@ -1,41 +1,33 @@
-use rppal::spi::{Bus, Mode, SlaveSelect, Spi};
-use std::error::Error;
-use std::thread;
-use std::time::Duration;
+use std::io::{self, BufRead, Write};
 
-const VREF: f32 = 3.3; // Reference voltage Pi GPIO voltage
-const MAX_RAW: f32 = 1023.0 // Maximum raw value for 10-bit ADC
-const SPI_BYS: Bus = Bus::Spi0; // SPI bus to use
-const SLAVE_SELECT: SlaveSelect = SlaveSelect::Ss0; // SPI slave select
+fn main() {
+    let v_target: f64 = 50.0 // Target turbine voltage
+    let kp: f64 = 0.005; // Proportional gain
+    let kd: f64 = 0.002; // Derivative gain
 
-fn main() -> Result<(), Box<dyn Error>> {
-    // Speed is 1MHz and is safe for MCP3008, and the Pi 4 can go higher if needed
-    let spi = Spi::new(SPI_BUS, SLAVE_SELECT, 1_000_000, Mode::Mode0)?;
-    println!("Voltage model monitoring initializing on {}" get_pi_model()?);
+    let mut prev_error: f64 = 0.0; 
+    let mut duty_cycle: f64 = 0.5;
 
-    loop{
-        // read from ADC (MCCP3008 Specific command sequence)
-        // Command bye: Start bit (1), Single ended (1), Channel 0 (000)
-        let tx_buf = [0x01, 0x80, 0x00];
-        let mut rx_buf = [0u8; 3];
-        spi.transfer(&mut rx_buf, &tx_buf)?;
-        
-        //extract 10-bit value from the 3-byte response
-        let raw_value = ((rx_buf[1] as u16 & 0x03) << 8) | (rx_buf[2] as u16);
+    let stdin = io::stdin();
+    let mut stdout = io::stdout();
 
-        // convert to voltage
-        let voltage = (raw_value as f32 / MAX_RAW) * VREF;
+    for line in stdin.lock().lines() {
+        if let Ok(text) = line {
+            let parts: Vec<&str> = text.trim().split(',').collect();
+            if parts.len() == 3 {
+                if let Ok(v_actual) = parts[1].parse::<f64>() {
+                    let v_error = v_target - v_actual;
+                    let delta_v_error = v_error - prev_error;
+                    prev_error = v_error;
 
-        // process data
-        println!("Channel 0: Raw={} | Voltage={:.3}V", raw_value, voltage);
+                    let y1 = -(kp * (v_error + kd) * delta_v_error);
 
-        // wait for next reading
-        thread::sleep(Duration::from_millis(100));
+                    duty_cycle = (duty_cycle + y1).clamp(0.0, 1.0);
+
+                    writeln!(stdout, "{:.4}", duty_cycle).unwrap();
+                    stdout.flush().unwrap();
+                }
+            }
+        }
     }
-}
-
-// identify the Pi model for logging purposes
-fn get_pi_model() -> Result<String, Box<dyn Error>> {
-    let info = rppal::system::DeviceInfo::new()?;
-    Ok(format!("{} ({})", info.model(), info.memory_size()))
 }
