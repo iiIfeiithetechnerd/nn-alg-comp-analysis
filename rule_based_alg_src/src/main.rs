@@ -1,7 +1,7 @@
 use std::io::{self, BufRead, Write};
 
 fn main() {
-    let v_target: f64 = 50.0 // Target turbine voltage
+    let v_target: f64 = 50.0; // Target turbine voltage
     let kp: f64 = 0.005; // Proportional gain
     let kd: f64 = 0.002; // Derivative gain
 

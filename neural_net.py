@@ -4,10 +4,10 @@ import numpy as np
 
 class NeuralNetwork:
     def __init__(self, input_size=3, hidden_size=8, output_size=1, learning_rate=0.1):
-        self.W1 -= np.random.randn(input_size, hidden_size) * 0.1
-        self.b1 -= np.zeros((1, hidden_size))
-        self.W2 -= np.random.randn(hidden_size, output_size) * 0.1
-        self.b2 -= np.zeros((1, output_size))
+        self.W1 = np.random.randn(input_size, hidden_size) * 0.1
+        self.b1 = np.zeros((1, hidden_size))
+        self.W2 = np.random.randn(hidden_size, output_size) * 0.1
+        self.b2 = np.zeros((1, output_size))
         self.learning_rate = learning_rate
 
     def relu(self, Z):
