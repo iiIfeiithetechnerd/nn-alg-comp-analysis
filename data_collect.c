@@ -7,6 +7,10 @@
 #include <termios.h>
 #include <sys/wait.h>
 
+#ifndef CRTSCTS
+#define CRTSCTS 020000000000
+#endif
+
 int open_serial(const char *port) {
     int fd = open(port, O_RDWR | O_NOCTTY | O_SYNC);
     if (fd < 0) {
