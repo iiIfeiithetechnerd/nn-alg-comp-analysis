@@ -92,6 +92,12 @@ int main(int argc, char *argv[]) {
             fflush(serial_fp);
         }
     }
+    fclose(ctrl_in);
+    fclose(ctrl_out);
+    fclose(csv_fp);
     fclose(serial_fp);
+
+    int status;
+    waitpid(pid, &status, 0);
     return 0;
 }
