@@ -57,7 +57,12 @@ def pretrain_offline():
     nn = NeuralNetwork(learning_rate=0.05)
     np.random.seed(42)
 
-    X_train = np.random.uniform(low=[-20.0, -5.0, 0.0], high=[20.0, 5.0, 3.3], size=(2000, 3))
+    raw_v_err = np.random.uniform(-20.0, 20.0, size=(2000, 1))
+    raw_dv_err = np.random.uniform(-5.0, 5.0, size=(2000, 1))
+    raw_current = np.random.uniform(0.0, 3.3, size=(2000, 1))
+
+    # Normalize the nputs to use the same scale as run_control_loop()
+    X_train = normalize_inputs(raw_v_err, raw_dv_err, raw_current)
 
     y_train = -(0.005 * X_train[:, 0:1] + 0.002 * X_train[:, 1:2])
 
