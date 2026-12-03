@@ -77,7 +77,7 @@ def pretrain_offline():
 
 def run_control_loop():
     if not os.path.exists("weights.npz"):
-        sys.stderr.write("Error: weights.npz was not found. Try to run python3 neural_net.py --train.")
+        sys.stderr.write("Error: weights.npz was not found. Try to run python3 neural_net.py --train.\n")
         sys.exit(1)
 
     nn = NeuralNetwork()
@@ -100,7 +100,7 @@ def run_control_loop():
                 prev_error = v_error
 
                 # Normalize inputs roughly to [-1, 1] range for neural net stability
-                x_vec = np.array([[v_error / 20.0, delta_v_error / 5.0, d_t / 3.3]])
+                x_vec = normalize_inputs(v_error, delta_v_error, d_t)
                 
                 # Forward pass -> y1 -> D(t) = D(t-1) + y1
                 y1 = float(nn.forward(x_vec)[0, 0])
