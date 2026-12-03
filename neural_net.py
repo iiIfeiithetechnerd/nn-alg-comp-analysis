@@ -45,9 +45,16 @@ class NeuralNetwork:
         data = np.load(path)
         self.W1, self.b1, self.W2, self.b2 = data['W1'], data['b1'], data['W2'], data['b2']
 
+def normalize_inputs(v_error, delta_v_error, d_t):
+    return np.column_stack([
+        v_error / V_ERR_SCALE,
+        delta_v_error / DV_ERR_SCALE,
+        d_t / CURRENT_SCALE
+    ])
+
 def pretrain_offline():
     """This generates artificial turbine state vectors to pre-train weights before trials"""
-    nn = NeuralNetwork(learning_rate=0.005)
+    nn = NeuralNetwork(learning_rate=0.05)
     np.random.seed(42)
 
     X_train = np.random.uniform(low=[-20.0, -5.0, 0.0], high=[20.0, 5.0, 3.3], size=(2000, 3))
