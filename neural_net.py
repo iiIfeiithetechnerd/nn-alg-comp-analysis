@@ -71,14 +71,17 @@ def pretrain_offline():
     for _ in range(1000):
         nn.forward(X_train)
         nn.backward(y_train)
-        
+
     nn.save("weights.npz")
     print("Saved pre-trained weights to weights.npz")
 
 def run_control_loop():
+    if not os.path.exists("weights.npz"):
+        sys.stderr.write("Error: weights.npz was not found. Try to run python3 neural_net.py --train.")
+        sys.exit(1)
+
     nn = NeuralNetwork()
-    if os.path.exists("weights.npz"):
-        nn.load("weights.npz")
+    nn.load("weights.npz")
 
     v_target = 50.0
     prev_error = 0.0
