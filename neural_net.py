@@ -2,6 +2,10 @@ import sys
 import os
 import numpy as np
 
+V_ERR_SCALE = 20.0
+DV_ERR_SCALE = 5.0
+CURRENT_SCALE = 3.3
+
 class NeuralNetwork:
     def __init__(self, input_size=3, hidden_size=8, output_size=1, learning_rate=0.1):
         self.W1 = np.random.randn(input_size, hidden_size) * 0.1
