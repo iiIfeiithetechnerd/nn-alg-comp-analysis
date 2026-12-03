@@ -64,11 +64,14 @@ def pretrain_offline():
     # Normalize the nputs to use the same scale as run_control_loop()
     X_train = normalize_inputs(raw_v_err, raw_dv_err, raw_current)
 
-    y_train = -(0.005 * X_train[:, 0:1] + 0.002 * X_train[:, 1:2])
+    # Includes the non-linear load
+    current_comp = -0.015 * ((raw_current / CURRENT_SCALE) ** 2)
+    y_train = -(0.005 * raw_v_err + 0.002 * raw_dv_err) + current_comp
 
-    for _ in range(500):
+    for _ in range(1000):
         nn.forward(X_train)
         nn.backward(y_train)
+        
     nn.save("weights.npz")
     print("Saved pre-trained weights to weights.npz")
 
