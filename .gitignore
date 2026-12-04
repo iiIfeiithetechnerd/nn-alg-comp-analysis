@@ -23,3 +23,7 @@ vscode/
 .vscode/
 
 .exe
+
+.npz
+
+/target/
