@@ -58,8 +58,10 @@ int main(int argc, char *argv[]) {
     fprintf(csv_fp, "timestamp_ms,v_actual,load_current,duty_cycle,status\n");
 
     int to_ctrl[2], from_ctrl[2];
-    pipe(to_ctrl);
-    pipe(from_ctrl);
+    if (pipe(to_ctrl) < 0 || pipe(from_ctrl) < 0) {
+        perror("pipe");
+        return 1;
+    }
 
     pid_t pid = fork();
     if (pid == 0) {
