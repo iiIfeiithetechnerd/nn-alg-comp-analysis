@@ -34,4 +34,4 @@ In order to start a trial, also run the following scripts:
   ```
   make nn PI=pi0 TRIAL=2
   ```
-pico_sdk_import.cmake source: 
+pico_sdk_import.cmake source: https://github.com/raspberrypi/pico-sdk/blob/master/external/pico_sdk_import.cmake
