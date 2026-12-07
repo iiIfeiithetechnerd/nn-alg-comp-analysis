@@ -30,7 +30,7 @@ In order to start a trial, also run the following scripts:
   ```
   make rule PI=pi0 TRIAL=1 
   ```
-- In order to run a rule-based trial on the Pi Zero, use the following script below:
+- In order to run a neural network trial on the Pi Zero, use the following script below:
   ```
   make nn PI=pi0 TRIAL=2
   ```
