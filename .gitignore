@@ -27,3 +27,5 @@ vscode/
 .npz
 
 /target/
+
+build/
