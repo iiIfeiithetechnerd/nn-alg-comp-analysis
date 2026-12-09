@@ -5,7 +5,7 @@ This is a program that is meant to be used in science fair projects that does a 
 ## Installation
 Make sure your raspberry pi meets the following system requirements:
 - Has at least 512MB of RAM
-- Has an active Wi-fi connection
+- Has an active Wi-fi connection (for cloning the repository , installing packages and compilers)
 
 After verifying this, go ahead and clone the repository.
 
