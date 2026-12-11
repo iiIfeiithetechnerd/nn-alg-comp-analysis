@@ -9,17 +9,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
 
 [[package]]
-name = "my_project"
-version = "0.1.0"
-dependencies = [
- "rppal",
-]
-
-[[package]]
 name = "rppal"
 version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae44db779bd0898047804d22b662a9dc533b142c077b3f7e36003f658835c5b9"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "rule_based_alg"
+version = "0.1.0"
+dependencies = [
+ "rppal",
 ]

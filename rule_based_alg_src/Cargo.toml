@@ -3,5 +3,3 @@ name = "rule_based_alg"
 version = "0.1.0"
 edition = "2021"
 
-[dependencies]
-rppal = "0.18"
