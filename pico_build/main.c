@@ -113,13 +113,6 @@ int main() {
             }
         }
 
-        if (status[0] == 'O') { 
-            gpio_put(LED_PIN, led_state);
-        } else {
-            led_state = !led_state;
-            gpio_put(LED_PIN, led_state);
-        }
-
         sleep_ms(50); 
     }
 }
